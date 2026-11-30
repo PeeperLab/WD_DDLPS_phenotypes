@@ -25,7 +25,7 @@ cluster_data <- read.csv("Outputs/Files/Consensus_clustering/Consensus_clusterin
 survival_data <- rbind(survival_data1,survival_data2)
 colnames(survival_data)[colnames(survival_data) == "sampleid"] <- "sampleID"
 colnames(survival_data)[colnames(survival_data) == "time"] <- "surv_time_years"
-survival_data$status <- ifelse(survival_data$metastasis == "yes", 1, 0)
+survival_data$status <- ifelse(tolower(survival_data$metastasis) == "yes", 1, 0)
 
 cluster_data$consensus_clusters <- as.integer(cluster_data$consensus_clusters)
 
