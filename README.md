@@ -18,7 +18,7 @@ WD_DDLPS_phenotypes/
 │   ├── Discovery_cohort_RNAseq/
 │   │   ├── 01_data_integration/             # S0–S6: build the integrated, batch-corrected RNA-seq cohort
 │   │   │   └── S3_TCGA_dataset/             #   download and process TCGA-SARC cohort
-│   │   └── 02_analysis_and_figure_scripts/  # 1–25: analyses and figures
+│   │   └── 02_analysis_and_figure_scripts/  # 1–26: analyses and figures
 │   └── Validation_cohort_microarray/
 │       ├── 01_data_integration/             # S1–S11: build the integrated, batch-corrected microarray cohort
 │       └── 02_analysis_and_figure_scripts/  # 1–11: analyses and figures
@@ -42,10 +42,10 @@ contains the code for all analyses and figure panels in the manuscript.
 
 ```
 <module>/
-├── 01_data_integration/             # scripts (in this repository)
-├── 02_analysis_and_figure_scripts/  # scripts (in this repository)
-├── Inputs/                          # input data – NOT in this repository
-└── Outputs/                         # created automatically by the scripts
+├── 01_data_integration/             
+├── 02_analysis_and_figure_scripts/  
+├── Inputs/                          
+└── Outputs/                         
     ├── Figures/
     └── Files/
 ```
@@ -62,39 +62,6 @@ contains the code for all analyses and figure panels in the manuscript.
   install.packages("renv")
   renv::restore()
   ```
-
-  Alternatively, install the packages listed below manually.
-
-Main packages:
-
-| Purpose | Packages |
-|---|---|
-| Data handling | tidyverse (dplyr, tidyr, readr, stringr, tibble, ggplot2), data.table, readxl, openxlsx, reshape2, matrixStats |
-| Normalisation / batch correction | edgeR, limma, sva (ComBat) |
-| Microarray processing | affy (RMA), arrayQualityMetrics, GEOquery, hgu133plus2.db, hgu133a.db |
-| Dimensionality reduction / clustering | umap, ConsensusClusterPlus |
-| Differential expression / enrichment | limma, GSVA, msigdbr, clusterProfiler, fgsea, enrichplot |
-| Deconvolution / TF activity | EPIC, decoupleR, OmnipathR, viper |
-| Survival | survival, survminer |
-| Visualisation | ComplexHeatmap, circlize, pheatmap, ggpubr, ggrepel, patchwork, treemapify, RColorBrewer, scales, ggraph, tidygraph |
-| Genomics (WGS) | GenomicRanges, IRanges, rtracklayer, MutationalPatterns, BSgenome.Hsapiens.UCSC.hg19 |
-| Public data access | TCGAbiolinks, SummarizedExperiment, biomaRt |
-
-Installation:
-
-```r
-install.packages(c("BiocManager", "tidyverse", "data.table", "readxl", "openxlsx",
-                   "reshape2", "matrixStats", "umap", "msigdbr", "survival", "survminer",
-                   "pheatmap", "ggpubr", "ggrepel", "patchwork", "treemapify",
-                   "RColorBrewer", "scales", "ggraph", "tidygraph", "rstatix", "circlize"))
-BiocManager::install(c("edgeR", "limma", "sva", "ConsensusClusterPlus", "GSVA",
-                       "clusterProfiler", "fgsea", "enrichplot", "decoupleR", "OmnipathR",
-                       "viper", "ComplexHeatmap", "GenomicRanges", "IRanges", "rtracklayer",
-                       "MutationalPatterns", "BSgenome.Hsapiens.UCSC.hg19",
-                       "TCGAbiolinks", "SummarizedExperiment", "biomaRt",
-                       "affy", "arrayQualityMetrics", "GEOquery", "hgu133plus2.db", "hgu133a.db"))
-remotes::install_github("GfellerLab/EPIC")
-```
 
 Some scripts need internet access at run time: `biomaRt` (Ensembl gene
 annotation), `msigdbr` (MSigDB gene sets), `OmnipathR` (CollecTRI regulons) and
@@ -144,7 +111,7 @@ No data are included in this repository.
 To rerun the analyses, place the data in the folders below (file names must
 match those used in the scripts).
 
-### Discovery cohort (RNA-seq) – raw data folder
+### Discovery cohort (RNA-seq): raw data folder
 
 ```
 <RNA-seq raw data folder>/
@@ -156,7 +123,7 @@ match those used in the scripts).
 
 TCGA-SARC data are downloaded by `S3_TCGA_dataset/S1_download_raw_tcga_data.R`.
 
-### Validation cohort (microarray) – raw data folder
+### Validation cohort (microarray): raw data folder
 
 All five datasets are public (GEO: GSE21050, GSE21122, GSE30929, GSE71118,
 GSE159659). The folders below are created by the scripts, except
@@ -173,7 +140,7 @@ GSE159659). The folders below are created by the scripts, except
 └── data/rds/                   # gene-level expression per dataset and integrated matrices (S6–S11)
 ```
 
-### WGS – raw data folder
+### WGS: raw data folder
 
 ```
 <WGS raw data folder>/
@@ -188,7 +155,7 @@ GSE159659). The folders below are created by the scripts, except
 
 Results are written to `WGS_results/` (figures in `WGS_results/Figures/`).
 
-### Analysis modules – `Inputs/` folders
+### Analysis modules: `Inputs/` folders
 
 | Module | Required files in `Inputs/` | Origin |
 |---|---|---|
@@ -232,10 +199,10 @@ Validation cohort (`Validation_cohort_microarray/Inputs/`):
 Run the scripts in numerical order within each folder. Because some modules use
 results from other modules, the overall order is:
 
-1. **Discovery cohort – data integration**: `Discovery_cohort_RNAseq/01_data_integration/` S0 → S1 → S2 → `S3_TCGA_dataset/` S1–S3 → S4 → S5 → S6; copy the outputs into `Discovery_cohort_RNAseq/Inputs/` (same file names, table above).
-2. **Discovery cohort – analyses**: `Discovery_cohort_RNAseq/02_analysis_and_figure_scripts/` 1–9.
+1. **Discovery cohort: data integration**: `Discovery_cohort_RNAseq/01_data_integration/` S0 → S1 → S2 → `S3_TCGA_dataset/` S1–S3 → S4 → S5 → S6; copy the outputs into `Discovery_cohort_RNAseq/Inputs/` (same file names, table above).
+2. **Discovery cohort: analyses**: `Discovery_cohort_RNAseq/02_analysis_and_figure_scripts/` 1–9.
 3. **Validation cohort**: `Validation_cohort_microarray/01_data_integration/` S1 → S11; copy the outputs into `Validation_cohort_microarray/Inputs/` (same file names, table above); run `02_analysis_and_figure_scripts/` 1–11; copy the cluster DEG tables into `Discovery_cohort_RNAseq/Inputs/DEA_validation_files/`.
-4. **Discovery cohort – analyses**: `Discovery_cohort_RNAseq/02_analysis_and_figure_scripts/` 10–26.
+4. **Discovery cohort: analyses**: `Discovery_cohort_RNAseq/02_analysis_and_figure_scripts/` 10–26.
 5. **Proteomics**: `Proteomics/01_data_integration/` 1–3; copy the discovery DEG tables into `Proteomics/Inputs/Transcriptomic_files/`; run `Proteomics/02_analysis_and_figure_scripts/` 4–12.
 6. **WGS**: `WGS/01_data_processing/` S1–S6, then `WGS/02_analysis_and_figure_scripts/1_CNV_oncoprint_GLI1_5D_5E.R`.
 
