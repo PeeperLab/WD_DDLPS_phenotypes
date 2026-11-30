@@ -133,10 +133,10 @@ source("02_analysis_and_figure_scripts/4_UMAP_all_1H_S1F_S1G.R")
 No data are included in this repository.
 
 - **Public datasets** used in this study (RNA-seq, microarray, TCGA-SARC), with
-  accession numbers and sources, are listed in Supplementary Table X of the
+  accession numbers and sources, are listed in Supplementary Table of the
   manuscript.
 - **Proteomics data** generated in this study are available from
-  ProteomeXchange/PRIDE under accession **PXD[xxxxxx]**.
+  PRIDE under accession **PXD087425**.
 - **In-house RNA-seq and WGS data** are available [under controlled access from
   EGA, accession EGAS00001004813].
 
@@ -195,6 +195,7 @@ Results are written to `WGS_results/` (figures in `WGS_results/Figures/`).
 | Discovery_cohort_RNAseq | `Batch_corrected_data_discovery_all.rds`, `Batch_corrected_data_discovery_WD_DD.rds`, `Metadata_discovery_all.csv`, `Metadata_discovery_WD_DD.csv`, `aspera_rna_metadata_with_survival.csv`, `TCGA_sarc_dd_survival_data.csv` | Output of `01_data_integration/` S0–S6 (see table below) |
 | | `GSEA_custom_signatures/TLS_Sautes-Fridman_2019.csv` | TLS gene signature from Sautès-Fridman *et al.*, *Nat Rev Cancer* 2019 |
 | | `DEA_validation_files/Cluster_[1-6]_DEGs.csv` | Copy of `Validation_cohort_microarray/Outputs/Files/Limma/Cluster_[1-6]_DEGs_all.csv` |
+| | `CollecTRI_human_network.csv` | CollecTRI human TF–target network (columns `source`, `target`, `mor`), used by scripts 24 and 26 [download date / version to be added] |
 | Validation_cohort_microarray | `Batch_corrected_data_validation_all.rds`, `Batch_corrected_data_validation_WD_DD.rds`, `Metadata_validation_all.csv`, `Metadata_validation_WD_DD.csv` | Output of `01_data_integration/` S1–S11 (see table below) |
 | | `survival_data_GSE21050.csv`, `survival_data_GSE71118.csv` | Metastasis-free survival of GSE21050 / GSE71118 [source to be added] |
 | Proteomics | `Project_968_878_…_TJ.xlsx`, `Project_1055_…_TJ.xlsx`, `Project_1172_…_TJ.xlsx` (DIA-NN protein reports), `Proteomic_metadata.xlsx` | Proteomics data of this study |
@@ -234,7 +235,7 @@ results from other modules, the overall order is:
 1. **Discovery cohort – data integration**: `Discovery_cohort_RNAseq/01_data_integration/` S0 → S1 → S2 → `S3_TCGA_dataset/` S1–S3 → S4 → S5 → S6; copy the outputs into `Discovery_cohort_RNAseq/Inputs/` (same file names, table above).
 2. **Discovery cohort – analyses**: `Discovery_cohort_RNAseq/02_analysis_and_figure_scripts/` 1–9.
 3. **Validation cohort**: `Validation_cohort_microarray/01_data_integration/` S1 → S11; copy the outputs into `Validation_cohort_microarray/Inputs/` (same file names, table above); run `02_analysis_and_figure_scripts/` 1–11; copy the cluster DEG tables into `Discovery_cohort_RNAseq/Inputs/DEA_validation_files/`.
-4. **Discovery cohort – analyses**: `Discovery_cohort_RNAseq/02_analysis_and_figure_scripts/` 10–25.
+4. **Discovery cohort – analyses**: `Discovery_cohort_RNAseq/02_analysis_and_figure_scripts/` 10–26.
 5. **Proteomics**: `Proteomics/01_data_integration/` 1–3; copy the discovery DEG tables into `Proteomics/Inputs/Transcriptomic_files/`; run `Proteomics/02_analysis_and_figure_scripts/` 4–12.
 6. **WGS**: `WGS/01_data_processing/` S1–S6, then `WGS/02_analysis_and_figure_scripts/1_CNV_oncoprint_GLI1_5D_5E.R`.
 
@@ -285,6 +286,7 @@ shows H&E images; these were not generated with code.
 | `23_GSEA_cluster4_S6A.R` | GSEA in cluster 4 (Wnt and stem cell gene sets) | S6A |
 | `24_TF_analysis_violin_5C.R` | GLI1 transcription factor activity (decoupleR/VIPER, CollecTRI) | 5C |
 | `25_Violin_plots_clusters_5F_S6G.R` | Expression of *ACAN*, *COL2A1*, *PROM1*, *SOX2*, *SOX9* and *RUNX2* per cluster | 5F, S6G |
+| `26_TF_activity_network_S6B.R` | GLI1 regulon network (CollecTRI) with targets coloured by differential expression in cluster 4 | S6B |
 | `pathway_analysis_function.R` | Helper function used by script 19 | – |
 
 </details>

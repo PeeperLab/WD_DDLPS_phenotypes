@@ -154,7 +154,7 @@ cutoff_per_cluster <- sf_df %>%
 # View results
 print(cutoff_per_cluster)
 
-# Cluster 2 vs all other clusters combined (excl. cluster 4)
+# Cluster 2 vs all other clusters combined
 merged_data_binary <- merged_df %>%
   #filter(consensus_clusters != "Cluster_4") %>%
   mutate(cluster_group = ifelse(consensus_clusters == "Cluster_2", "Cluster_2", "Other clusters"))
@@ -166,5 +166,5 @@ fisher_surv <- survdiff(
 
 # Extract p-value
 p_val_binary <- 1 - pchisq(fisher_surv$chisq, df = 1)
-cat("\nCluster 2 vs Clusters 1/3/5/6 combined:\n")
+cat("\nCluster 2 vs other Clusters combined:\n")
 cat(sprintf("Log-rank p-value: %.4f\n", p_val_binary))
