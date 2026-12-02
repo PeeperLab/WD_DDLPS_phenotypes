@@ -15,7 +15,6 @@ suppressPackageStartupMessages({
   library(stringr)
   library(tibble)
   library(ComplexHeatmap)
-  library(circlize)
   library(grid)
   library(ggplot2)
   library(scales)
@@ -63,11 +62,7 @@ read_event_table <- function(path) {
 
 ## 1) German metadata
 meta <- fread(meta_file, sep = "\t", data.table = FALSE) %>%
-  mutate(sample_id = as.character(sample_id)) %>%
-  mutate(
-    subtype = factor(as.character(subtype), ordered = TRUE),
-    dataset = "German"
-  )
+  mutate(sample_id = as.character(sample_id))
 
 ## 1b) Load RNA metadata + consensus clusters
 aspera_meta <- fread(aspera_rna_meta_file, data.table = FALSE) %>%
@@ -146,7 +141,6 @@ events_tcga <- tcga_data %>%
   distinct(sample_id, gene, event) %>%
   select(sample_id, gene, event)
 
-head(events_tcga)
 events_df <- bind_rows(events_german, events_tcga)
 
 
@@ -318,8 +312,6 @@ out_pdf <- file.path(OUT_DIR, "CNV_OncoPrint_with_consensus_clusters_no_subtype.
 w <- max(12, ncol(pm) * 0.18)
 h <- max(4, nrow(pm) * 0.2 + 2)
 
-row_order_safe <- cn_genes[cn_genes %in% rownames(pm)]
-
 pdf(out_pdf, width = w, height = h, useDingbats = FALSE)
 
 ht <- oncoPrint(
@@ -465,8 +457,6 @@ p <- ggplot(plot_stat, aes(x = consensus_clusters, y = prop, fill = amp_status))
     legend.title = element_text(size = 20),
     legend.text = element_text(size = 18)
   )
-
-print(p)
 
 ggsave(plot_out, p, width = 12, height = 8, units = "in")
 

@@ -108,9 +108,6 @@ read_ace_most_important <- function(path, drop_nocall = TRUE, eps = 1e-8) {
     (is.finite(seg$TCN) & abs(seg$TCN) <= eps) &
     (is.na(seg$NbrOfHetsSNPs) | seg$NbrOfHetsSNPs <= 0L)
 
-  n_nocall <- sum(seg$is_nocall, na.rm = TRUE)
-  bp_nocall <- sum(seg$length[seg$is_nocall], na.rm = TRUE)
-
   if (isTRUE(drop_nocall)) {
     seg <- seg[!seg$is_nocall, , drop = FALSE]
   }
@@ -123,8 +120,7 @@ read_ace_most_important <- function(path, drop_nocall = TRUE, eps = 1e-8) {
       quality = quality,
       stringsAsFactors = FALSE
     ),
-    seg = seg,
-    qc = data.frame(n_nocall = n_nocall, bp_nocall = bp_nocall, stringsAsFactors = FALSE)
+    seg = seg
   )
 }
 
@@ -314,9 +310,6 @@ cnv_hdr_df <- bind_rows(lapply(cnv_res, `[[`, "header"))
 
 saveRDS(events_cna, file.path(OUT_DIR, "CNV_events.rds"))
 fwrite(events_cna, file.path(OUT_DIR, "CNV_events.tsv"), sep = "\t")
-
-# saveRDS(cnv_hdr_df, file.path(OUT_DIR, "CNV_headr.rds"))
-# fwrite(cnv_hdr_df, file.path(OUT_DIR, "CNV_headr.tsv"), sep = "\t")
 
 metadata <- fread(meta_file, sep = "\t", data.table = FALSE)
 metadata$sample_id <- as.character(metadata$sample_id)

@@ -27,13 +27,8 @@ dna_meta$patient <- sub("^H021-([^-]+)-.*$", "\\1", dna_meta$sample_id)
 dna_meta$fastq_id <- sub("^(([^-]*-){1}[^-]*).*", "\\1", dna_meta$FASTQ_FILE)
 
 dna_meta$sample_type <- gsub("[0-9]", "", dna_meta$SAMPLE_TYPE)
-table(dna_meta$sample_type)
-# write.csv(dna_meta,
-#           file.path(out_dir, "raw_dna_metadata.csv"),
-#           row.names = FALSE)
 
 
-samples <- unique(dna_meta$SAMPLE_NAME)
 
 
 sub_dna_meta <- dna_meta[,c("patient","sample_id","fastq_id","sample_type","SEQUENCING_TYPE","INSTRUMENT_MODEL",
@@ -42,9 +37,6 @@ sub_dna_meta <- dna_meta[,c("patient","sample_id","fastq_id","sample_type","SEQU
 
 sub_dna_meta <- unique(sub_dna_meta)
 
-# write.csv(sub_dna_meta,
-#           file.path(out_dir1, "selected_dna_metadata.csv"),
-#           row.names = FALSE)
 
 
 

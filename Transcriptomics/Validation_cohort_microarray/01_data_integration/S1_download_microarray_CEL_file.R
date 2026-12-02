@@ -35,5 +35,5 @@ for (gse_id in gse_ids) {
   tar_file <- file.path(download_path, gse_id, paste0(gse_id, "_RAW.tar"))
   untar(tar_file, exdir = raw_dir)
   
-  cat(paste("Complete：", gse_id, "\n"))
+  cat(paste("Complete:", gse_id, "\n"))
 }

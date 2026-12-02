@@ -8,7 +8,7 @@ library(tibble)
 
 # set working directory
 set.seed(1507)
-## ---- Working directory ----------------------------------------------------
+## ---- Working directory --
 ## Before running, set the working directory to the "Transcriptomics/Discovery_cohort_RNAseq" folder of
 ## this repository (the folder that holds Inputs/ and Outputs/), e.g.
 ## setwd("/path/to/WD_DDLPS_phenotypes/Transcriptomics/Discovery_cohort_RNAseq")

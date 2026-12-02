@@ -14,10 +14,6 @@ suppressPackageStartupMessages({
   library(rtracklayer)
 })
 
-HAS_MUTPAT <- requireNamespace("MutationalPatterns", quietly = TRUE)
-HAS_BSGEN  <- requireNamespace("BSgenome.Hsapiens.UCSC.hg19", quietly = TRUE)
-if (HAS_MUTPAT) library(MutationalPatterns)
-if (HAS_BSGEN) library(BSgenome.Hsapiens.UCSC.hg19)
 
 manifest_file <- "WGS_input/preprocessed/WGS_data_manifest.tsv"
 meta_file     <- "WGS_input/preprocessed/dna_metadata_ordered.tsv"
@@ -32,10 +28,6 @@ std_chr <- c(as.character(1:22), "X", "Y")
 norm_chr <- function(x) {
   x <- gsub("^chr", "", x, ignore.case = TRUE)
   toupper(as.character(x))
-}
-
-to_ucsc_chr <- function(x) {
-  paste0("chr", norm_chr(x))
 }
 
 ### manifest for file path
@@ -101,6 +93,9 @@ read_snv_indel_table_events <- function(path, sample_id) {
   event    <- event[ok]
   if (length(gene_raw) == 0) return(data.frame())
 
+  # Splicing variants carry transcript details in parentheses, e.g.
+  # "ATRX(ENST...:exon15:c.4317+1G>A,ENST...)"; drop them before splitting on commas.
+  gene_raw <- gsub("\\([^)]*\\)", "", gene_raw)
   gene_list <- strsplit(gene_raw, "[,;|&]")
   n_each <- vapply(gene_list, length, integer(1))
   gene_vec  <- trimws(unlist(gene_list, use.names = FALSE))
@@ -314,7 +309,7 @@ coding_mb <- compute_coding_mb_from_gtf(gtf_path)
 is_nonsyn_for_tmb <- function(func, exo) {
   func <- tolower(func %||% "")
   exo  <- tolower(exo %||% "")
-  if (str_detect(exo, "synonymous")) return(FALSE)
+  if (str_detect(exo, "^synonymous")) return(FALSE)
   if (str_detect(func, "splic") | str_detect(exo, "splice")) return(TRUE)
   if (str_detect(exo, "frameshift")) return(TRUE)
   if (str_detect(exo, "stopgain|stop_gained|nonsense")) return(TRUE)
@@ -352,57 +347,3 @@ metadata_with_TMB <- metadata %>%
   arrange(factor(sample_id, levels = samples_use))
 
 fwrite(metadata_with_TMB, file.path(OUT_DIR, "metadata_with_TMB.tsv"), sep = "\t")
-
-variants_to_granges_list_snv <- function(variants_df) {
-  dt <- variants_df[nchar(variants_df$ref) == 1 & nchar(variants_df$alt) == 1, , drop = FALSE]
-  dt <- dt[dt$ref %in% c("A", "C", "G", "T") & dt$alt %in% c("A", "C", "G", "T"), , drop = FALSE]
-  if (nrow(dt) == 0) return(NULL)
-
-  dt$chrom_ucsc <- to_ucsc_chr(dt$chrom)
-  split_dt <- split(dt, dt$sample_id)
-
-  grl <- lapply(split_dt, function(d) {
-    GRanges(
-      seqnames = d$chrom_ucsc,
-      ranges = IRanges(start = d$pos, end = d$pos),
-      REF = d$ref,
-      ALT = d$alt
-    )
-  })
-  GRangesList(grl)
-}
-
-fit_sbs_signatures <- function(grl, ref_genome) {
-  mut_mat <- mut_matrix(vcf_list = grl, ref_genome = ref_genome)
-
-  sigs <- NULL
-  for (nm in c("COSMIC_v3.4", "COSMIC_v3.3", "COSMIC_v3.2", "COSMIC_v3")) {
-    sigs <- tryCatch(get_known_signatures(nm), error = function(e) NULL)
-    if (!is.null(sigs)) break
-  }
-  if (is.null(sigs)) stop("Could not load known COSMIC signatures via MutationalPatterns.")
-
-  fit_res <- fit_to_signatures(mut_mat, sigs)
-  fit_res$contribution
-}
-
-if (HAS_MUTPAT && HAS_BSGEN) {
-  sig_frac <- NULL
-  try({
-    grl <- variants_to_granges_list_snv(variants_all)
-    if (!is.null(grl)) {
-      sig_contrib <- fit_sbs_signatures(grl, BSgenome.Hsapiens.UCSC.hg19)
-      sig_frac <- sweep(sig_contrib, 2, colSums(sig_contrib), FUN = "/")
-      sig_frac[is.na(sig_frac)] <- 0
-    }
-  }, silent = TRUE)
-
-  if (!is.null(sig_frac)) {
-    sig_df <- as.data.frame(sig_frac)
-    sig_df$Signature <- rownames(sig_df)
-    sig_df <- sig_df[, c("Signature", setdiff(colnames(sig_df), "Signature")), drop = FALSE]
-    fwrite(sig_df, file.path(OUT_DIR, "SBS_signature_fractions.tsv"), sep = "\t")
-  } else {
-    warning("SBS signature fitting did not run (likely too few SNVs or missing COSMIC signatures).")
-  }
-}

@@ -8,10 +8,7 @@ set.seed(123)
 suppressPackageStartupMessages({
   library(data.table)
   library(dplyr)
-  library(stringr)
-  library(tibble)
   library(ComplexHeatmap)
-  library(circlize)
   library(grid)
 })
 
@@ -84,25 +81,10 @@ get_num_vec <- function(df, col, samples) {
   setNames(v, df$sample_id)[samples]
 }
 
-tcc_vec    <- get_num_vec(meta, "tcc",    colnames(mat))
-ploidy_vec <- get_num_vec(meta, "ploidy", colnames(mat))
 fga_vec    <- get_num_vec(meta, "FGA",    colnames(mat))
 tmb_vec    <- get_num_vec(meta, "TMB",    colnames(mat))
 
 ## Colors 
-safe_range <- function(x, pad = 0.05) {
-  r <- range(x, na.rm = TRUE)
-  if (!any(is.finite(r))) return(c(0, 1))
-  if (r[1] == r[2]) r <- r + c(-pad, pad)
-  r
-}
-
-legend_breaks <- function(x, n = 4) {
-  r <- range(x, na.rm = TRUE)
-  if (!any(is.finite(r))) return(NULL)
-  pretty(r, n = n)
-}
-
 
 sub_col <- c(DDLPS = "#F18072",
  WDLPS = "#80B1D2",
@@ -239,11 +221,7 @@ for (pd in panel_defs) {
     column_order = colnames(pm),      
     column_split = subtype_vec,       # split by subtype
     column_gap   = unit(1, "mm"),
-    # border = "#E3E3E3",              
-    # border_gp = gpar(lwd = 1),  
-    column_title_gp = gpar(
-      #fontface="bold", 
-      fontsize = 14),
+    column_title_gp = gpar(fontsize = 14),
     row_title = pd$label,
     row_title_side = "left",
     row_title_rot = 90,
@@ -287,7 +265,6 @@ if (is.null(ht_list)) stop("No oncoPrint panels to draw (empty matrices).")
 draw(ht_list,
      heatmap_legend_side = "right",
      annotation_legend_side = "right"
-     # annotation_legend_list = ann_legends
 )
 
 dev.off()

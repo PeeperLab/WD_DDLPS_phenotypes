@@ -22,7 +22,6 @@ snv_dir   <- "WGS_input/renamed/common/snv"
 indel_dir <- "WGS_input/renamed/common/indel"
 sv_dir    <- "WGS_input/renamed/common/sv"
 cnv_dir   <- "WGS_input/renamed/common/cnv"
-gtf_path  <- "WGS_input/gencode.v19.annotation.gtf"
 meta_path <- "WGS_input/metadata/final_dna_metadata.csv"  # output of S2_dna_metadata.R
 
 OUT_DIR <- "WGS_input/preprocessed"
@@ -55,7 +54,6 @@ meta <- meta %>%
 
 fwrite(meta, file.path(OUT_DIR, "dna_metadata_ordered.tsv"), sep = "\t")
 
-table(meta$subtype)
 
 ### Build manifest (4 types per sample)
 
@@ -77,7 +75,6 @@ manifest <- Reduce(function(x, y) full_join(x, y, by="sample_id"),
 ### check the samples that can be used for subsequent analysis
 sample_order <- meta %>%
   filter(sample_id %in% manifest$sample_id) %>%
- # arrange(subtype) %>%
   pull(sample_id) %>%
   unique()
 
