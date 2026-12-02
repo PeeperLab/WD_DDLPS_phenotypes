@@ -318,11 +318,11 @@ shows H&E images; these were not generated with code.
 | `01_data_processing/S3_oncoprint_manifest.R` | File manifest per sample | – |
 | `01_data_processing/S4_oncoprint_snv_sv_processing.R` | SNV/indel/SV events, TMB, SBS signatures | – |
 | `01_data_processing/S5_oncoprint_CNA_processing.R` | Gene-level copy-number events (ACEseq) | – |
-| `01_data_processing/S6_oncoprint_plot_1F.R` | OncoPrint of samples with matched genomic and transcriptomic data (hg19) | 1F |
-| `02_analysis_and_figure_scripts/1_CNV_oncoprint_GLI1_5D_5E.R` | Copy-number OncoPrint ordered by cluster; *GLI1* amplification by cluster (Fisher's exact test) | 5D, 5E |
+| `02_analysis_and_figure_scripts/1_oncoprint_plot_1F.R` | OncoPrint of samples with matched genomic and transcriptomic data (hg19) | 1F |
+| `02_analysis_and_figure_scripts/2_CNV_oncoprint_GLI1_5D_5E.R` | Copy-number OncoPrint ordered by cluster; *GLI1* amplification by cluster | 5D, 5E |
 
-`02_analysis_and_figure_scripts/1_CNV_oncoprint_GLI1_5D_5E.R` additionally needs, in the raw WGS data folder:
-`WGS_input/preprocessed/data_cna.txt` (TCGA-SARC discrete copy-number calls, downloaded from cBioPortal [study and version to be added]),
+`02_analysis_and_figure_scripts/2_CNV_oncoprint_GLI1_5D_5E.R` additionally needs, in the raw WGS data folder:
+`WGS_input/preprocessed/data_cna.txt` (TCGA-SARC discrete copy-number calls, downloaded from cBioPortal),
 `WGS_input/preprocessed/aspera_final_rna_metadata.csv` (output of RNA-seq S0) and
 `clusters_k6.csv` (copy of `Transcriptomics/Discovery_cohort_RNAseq/Outputs/Files/Consensus_clustering/Consensus_clustering.csv`).
 
