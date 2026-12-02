@@ -126,7 +126,7 @@ events_german <- read_event_table(cna_path)
 tcga_data <- fread(tcga_cnv)
 
 events_tcga <- tcga_data %>%
-  rename(gene = Hugo_Symbol) %>%
+  dplyr::rename(gene = Hugo_Symbol) %>%  # namespaced: S4Vectors::rename masks it when Bioconductor packages are loaded
   pivot_longer(
     cols = -c(gene, Entrez_Gene_Id),
     names_to = "sample_id",

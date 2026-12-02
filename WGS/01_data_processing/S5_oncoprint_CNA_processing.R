@@ -270,6 +270,10 @@ cna_events_from_seg_weighted <- function(seg, hdr, genes_gr_sub,
 }
 
 genes_gr <- load_genes_from_gtf(gtf_path)
+# Exclude sex-chromosome genes from gene-level CNV calls: calls are made relative to
+# genome-wide ploidy without sex correction, so e.g. every chrX gene in a male sample
+# (TCN ~1 vs ploidy ~2) would be reported as a false ShallowDel.
+genes_gr <- genes_gr[!as.character(seqnames(genes_gr)) %in% c("X", "Y")]
 
 cnv_res <- lapply(seq_len(nrow(manifest)), function(i) {
   sid <- as.character(manifest$sample_id[i])
@@ -278,9 +282,12 @@ cnv_res <- lapply(seq_len(nrow(manifest)), function(i) {
   seg <- obj$seg
   hdr <- obj$header
 
-  segmean <- compute_segmean_from_covratio(seg)
-  burden <- compute_cna_burden_from_segmean(seg, segmean, thr = 0.2)
-  # Use all genes from the GTF for CNV events
+  # FGA on autosomes only: male chrX/chrY coverage is half of autosomal coverage
+  # and would otherwise be counted as copy-number loss
+  seg_auto <- seg[!seg$chromosome %in% c("X", "Y"), , drop = FALSE]
+  segmean <- compute_segmean_from_covratio(seg_auto)
+  burden <- compute_cna_burden_from_segmean(seg_auto, segmean, thr = 0.2)
+  # Use all autosomal genes from the GTF for CNV events
   ev_obj <- cna_events_from_seg_weighted(seg, hdr, genes_gr)
   ev <- ev_obj$events %>% mutate(sample_id = sid, datatype = "CNA")
 

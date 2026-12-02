@@ -42,15 +42,15 @@ to_ucsc_chr <- function(x) {
 manifest <- fread(manifest_file, sep = "\t", data.table = FALSE)
 
 classify_mut <- function(func, exo, ref, alt) {
-  func <- tolower(func %||% "")
-  exo  <- tolower(exo %||% "")
+  func <- tolower(ifelse(is.na(func), "", func))
+  exo  <- tolower(ifelse(is.na(exo), "", exo))
 
-  if (str_detect(exo, "synonymous")) return(NA_character_)
+  if (str_detect(exo, "^synonymous")) return(NA_character_)
   if (str_detect(func, "splic") | str_detect(exo, "splice")) return("Splice")
-  if (str_detect(exo, "frameshift")) return("Frameshift")
+  if (str_detect(exo, "^nonframeshift|inframe")) return("Inframe")
+  if (str_detect(exo, "^frameshift")) return("Frameshift")
   if (str_detect(exo, "stopgain|stop_gained|nonsense")) return("Nonsense")
-  if (str_detect(exo, "nonframeshift|inframe")) return("Inframe")
-  if (str_detect(exo, "nonsynonymous|missense")) return("Missense")
+  if (str_detect(exo, "^nonsynonymous|missense")) return("Missense")
 
   if (!is.na(ref) && !is.na(alt) && nchar(ref) == 1 && nchar(alt) == 1) return("SNV")
   "INDEL"
@@ -300,11 +300,13 @@ variants_all <- bind_rows(variant_list_all) %>%
 
 #### compute TMB
 compute_coding_mb_from_gtf <- function(gtf_path) {
+  # Use coding sequence (CDS) only: the TMB numerator counts coding non-synonymous
+  # variants, so UTRs and non-coding exons must not inflate the denominator.
   gtf <- rtracklayer::import(gtf_path)
-  exons <- gtf[gtf$type == "exon"]
-  if (length(exons) == 0) stop("No exons found in GTF: ", gtf_path)
-  exons <- reduce(exons, ignore.strand = TRUE)
-  sum(width(exons)) / 1e6
+  cds <- gtf[gtf$type == "CDS"]
+  if (length(cds) == 0) stop("No CDS features found in GTF: ", gtf_path)
+  cds <- reduce(cds, ignore.strand = TRUE)
+  sum(width(cds)) / 1e6
 }
 
 coding_mb <- compute_coding_mb_from_gtf(gtf_path)

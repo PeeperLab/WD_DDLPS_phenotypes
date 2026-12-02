@@ -123,9 +123,9 @@ col_order <- colnames(mat)
 # Top annotation 
 ha <- HeatmapAnnotation(
   Subtype = subtype_vec,
-  TMB     = anno_barplot(tmb_vec, border = FALSE, 
+  TMB     = anno_barplot(tmb_vec, border = FALSE,
                          axis_param = list(gp = gpar(fontsize = 11))),
-  FGA     = anno_barplot(fga_vec, border = FALSE, 
+  FGA     = anno_barplot(fga_vec, border = FALSE,
                          axis_param = list(gp = gpar(fontsize = 11))),
   col = list(Subtype = sub_col),
   annotation_name_side = "left",
@@ -153,7 +153,7 @@ alter_fun <- list(
   Frameshift = function(x, y, w, h) grid.rect(x, y, w*0.9, h*0.3, gp=gpar(fill="#af6ef5", col=NA)),
   Inframe    = function(x, y, w, h) grid.rect(x, y, w*0.9, h*0.3, gp=gpar(fill="#A50F15", col=NA)),
   Splice     = function(x, y, w, h) grid.rect(x, y, w*0.9, h*0.3, gp=gpar(fill="#6A3D9A", col=NA)),
-  SNV        = function(x, y, w, h) grid.rect(x, y, w*0.9, h*0.3, gp=gpar(fill="#2CA25F", col=NA)),
+  SNV        = function(x, y, w, h) grid.rect(x, y, w*0.9, h*0.3, gp=gpar(fill="#8C564B", col=NA)),
   INDEL      = function(x, y, w, h) grid.rect(x, y, w*0.9, h*0.3, gp=gpar(fill="#FB9A29", col=NA)),
   
   DeepDel    = function(x, y, w, h) grid.rect(x, y, w*0.9, h*0.9, gp=gpar(fill="#044282", col=NA)),
@@ -183,7 +183,7 @@ alter_fun <- list(
   }
 )
 
-mutation_cols <- c(Missense="#2CA25F", Nonsense="#6ef5ec", Frameshift="#af6ef5", Inframe="#A50F15", Splice="#6A3D9A", SNV="#2CA25F", INDEL="#FB9A29")
+mutation_cols <- c(Missense="#2CA25F", Nonsense="#6ef5ec", Frameshift="#af6ef5", Inframe="#A50F15", Splice="#6A3D9A", SNV="#8C564B", INDEL="#FB9A29")
 cnv_cols      <- c(DeepDel="#044282", ShallowDel="#60b1eb", Gain="#f5c66e", Amp="#E31A1C", LOH="#636363")
 sv_cols       <- c(SV_DEL="#FF7F00", SV_DUP="#1F78B4", SV_INV="#ec6ef5", SV_TRA="#33A02C", SV="#E31A1C")
 
