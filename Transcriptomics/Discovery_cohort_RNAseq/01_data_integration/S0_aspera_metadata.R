@@ -112,6 +112,19 @@ meta2 <- sub_metadata %>%
     status = if_else(!is.na(Deathdate), 1L, 0L)
   )
 
+#### keep only WDLPS, DDLPS and WD/DDLPS samples for survival analysis
+# Later samples from five MASTER patients; retain their first samples in survival analyses.
+survival_excluded_sample_ids <- c(
+  "AS-627641", "AS-1459731", "AS-1459732", "AS-279812",
+  "AS-540472", "AS-291457", "AS-344871"
+)
+
+meta2 <- meta2 %>%
+  filter(
+    subtype %in% c("DDLPS", "WDLPS", "WD/DDLPS"),
+    !fastq_id %in% survival_excluded_sample_ids
+  )
+
 write.csv(meta2,
           file.path(out_dir1,"aspera_rna_metadata_with_survival.csv"),
           row.names = FALSE)
