@@ -1,5 +1,7 @@
 # This script performs survival analyses by dividing the transcriptomic discovery cohort by the expression of a specific gene. 
 # All adipocytic samples (cluster 6) are excluded from the analysis. 
+# Expression quartile cutoffs (Q1/Q4) are computed only on the samples that enter the survival analysis
+# (non-adipocytic samples with expression and survival data).
 
 library(dplyr)
 library(tidyr)
@@ -54,18 +56,8 @@ for (gene_of_interest in c("CD34", "TGFBR3", "PROM1")) {
     expression = as.numeric(exprs_data[gene_of_interest, ])
   )
 
-  # Stratify: extreme quartiles (bottom 25% vs top 25%)
-  quartiles <- quantile(gene_expr_df$expression, probs = c(0.25, 0.75), na.rm = TRUE)
-
-  gene_expr_df <- gene_expr_df %>%
-    mutate(expression_group = case_when(
-      expression <= quartiles[1] ~ "Low (Q1)",
-      expression >= quartiles[2] ~ "High (Q4)",
-      TRUE ~ "Middle"
-    )) %>%
-    filter(expression_group != "Middle")
-
-  # Merge with survival data
+  # Merge with survival data first, so that the quartile cutoffs are computed
+  # only on the samples used in the survival analysis
   merged_data_aspera <- gene_expr_df %>%
     inner_join(survival_data_aspera, by = c("sampleID" = "fastq_id"))
 
@@ -76,7 +68,29 @@ for (gene_of_interest in c("CD34", "TGFBR3", "PROM1")) {
   merged_data <- rbind(
     merged_data_aspera[, common_cols],
     merged_data_TCGA[, common_cols]
-  )
+  ) %>%
+    # keep only samples that can enter the survival model
+    filter(!is.na(expression), !is.na(surv_time_days), !is.na(status))
+
+  if (any(duplicated(merged_data$sampleID))) {
+    warning("Duplicated sampleIDs in the survival cohort: ",
+            paste(unique(merged_data$sampleID[duplicated(merged_data$sampleID)]), collapse = ", "))
+  }
+
+  # Stratify: extreme quartiles (bottom 25% vs top 25%) of the survival cohort
+  quartiles <- quantile(merged_data$expression, probs = c(0.25, 0.75))
+
+  cat("\n", gene_of_interest, ": quartile cutoffs computed on ", nrow(merged_data),
+      " samples with survival data (Q1 = ", signif(quartiles[1], 4),
+      ", Q3 = ", signif(quartiles[2], 4), ")\n", sep = "")
+
+  merged_data <- merged_data %>%
+    mutate(expression_group = case_when(
+      expression <= quartiles[1] ~ "Low (Q1)",
+      expression >= quartiles[2] ~ "High (Q4)",
+      TRUE ~ "Middle"
+    )) %>%
+    filter(expression_group != "Middle")
 
   # Apply time cutoff
   time_cutoff <- 2500

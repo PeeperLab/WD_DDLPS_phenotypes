@@ -104,8 +104,7 @@ No data are included in this repository.
   manuscript.
 - **Proteomics data** generated in this study are available from
   PRIDE under accession **PXD087425**.
-- **In-house RNA-seq and WGS data** are available [under controlled access from
-  EGA, accession EGAS00001004813].
+- **DKFZ/NCT/DKTK MASTER RNA-seq and WGS data** were obtained upon request from the MASTER program.
 
 
 To rerun the analyses, place the data in the folders below (file names must
